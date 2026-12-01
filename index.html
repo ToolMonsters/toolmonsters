@@ -830,7 +830,7 @@ details p { margin: 0 0 26px; color: var(--ink-2); max-width: 60ch; font-size: 1
     <div class="wrap grid6 sec-head">
       <div class="sec-num mono"><b>02</b><span>what we do</span></div>
       <h2>We know what makes <span class="o">Claude recommend a tool.</span></h2>
-      <p class="lede">We track all <span data-total>1,226</span> connectors in Claude every day and test hundreds of buyer requests. Here is how we move yours to the top.</p>
+      <p class="lede">We track all <span data-total>1,226</span> Verified connectors in Claude every day and test hundreds of buyer requests. Here is how we move yours to the top.</p>
     </div>
     <div class="wrap grid6">
       <div class="rd" id="rd">
@@ -1437,7 +1437,7 @@ details p { margin: 0 0 26px; color: var(--ink-2); max-width: 60ch; font-size: 1
       // On the live site the search lands on the connector's own page: its rank against its competitors
       if (/(^|\.)toolmonsters\.com$/.test(location.hostname)) { location.href = '/vs/' + encodeURIComponent(t.s) + '/'; return; }
       showTool(t);
-      if (note) note.textContent = `rank = claude's own popularity score · more users, higher rank · updated ${data.updated}`;
+      if (note) note.textContent = `rank = claude's own popularity score · more accounts connected, higher rank · updated ${data.updated}`;
       const moved = t.w ? t.w - t.r : 0;
       const trend = moved > 0 ? ` · <span class="up">▲${moved} this week</span>` : moved < 0 ? ` · <span class="dn">▼${-moved} this week</span>` : '';
       const cat = t.c ? `<br><b>#${t.cr}</b> of ${t.ct} in ${esc(t.c)}` : '';
