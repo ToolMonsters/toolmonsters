@@ -133,7 +133,8 @@ footer a { color: var(--ink-2); }
   };
   document.querySelectorAll('[data-vx]').forEach(el => el.innerHTML = voxel(HEAD, 3));
 
-  // ---------- the email: FormSubmit, same inbox as the audit forms ----------
+  // ---------- the email ----------
+  const SHEET = 'https://script.google.com/macros/s/AKfycbzXm7XmHD2vPC2NT3EpFnqFRWGxErsxQmxxxrHIM0jbvQOeaMFLj0HFhwDfgo2GE46VUQ/exec';  // the web app address of the sheet's script; empty = email route only
   const f = $('sf'), msg = $('msg'), base = msg.textContent;
   f.addEventListener('submit', async e => {
     e.preventDefault();
@@ -144,9 +145,19 @@ footer a { color: var(--ink-2); }
     try {
       if (DATA && DATA.preview) await new Promise(r => setTimeout(r, 500));
       else {
-        const r = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ email, source: 'mcp100_waitlist', substack_optin: 'yes', page: location.href, _subject: `MCP 100 waitlist: ${email}` }) });
-        if (!r.ok) throw 0;
+        // 1) straight into the Google Sheet (an Apps Script web app); 2) if Google does not answer, the old route by email, so no sign-up is lost
+        let saved = false;
+        if (SHEET) try {
+          const r = await fetch(SHEET, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email, page: location.href }) });
+          const j = await r.json();
+          saved = !!j.ok;
+          if (j.error === 'email') throw 'email';
+        } catch (e1) { if (e1 === 'email') throw e1; }
+        if (!saved) {
+          const r = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ email, source: 'mcp100_waitlist', substack_optin: 'yes', page: location.href, _subject: `MCP 100 waitlist: ${email}` }) });
+          if (!r.ok) throw 0;
+        }
       }
       $('page').classList.add('sent');
       track('report_waitlist');
