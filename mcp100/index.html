@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MCP 100: the 100 most used MCPs in Claude, every month</title>
+<meta name="description" content="The 100 most used MCPs in Claude, every month. Who is on top, who is climbing, with the numbers. Leave your email to get the first edition.">
+<link rel="canonical" href="https://www.toolmonsters.com/mcp100/">
+<link rel="icon" href="/fav.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.toolmonsters.com/mcp100/">
+<meta property="og:title" content="The MCP 100: the 100 most used MCPs in Claude, every month">
+<meta property="og:description" content="The 100 most used MCPs in Claude, every month. Who is on top, who is climbing, with the numbers. Leave your email to get the first edition.">
+<meta property="og:image" content="https://www.toolmonsters.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1949fc13-9951-4808-a70f-1265fba55273"></script>
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z4on9kaf2c");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: paper page, one block centred on the screen: title, email field, one line of small print. */
+:root {
+  color-scheme: light;
+  --paper: #F1F0EE; --card: #FBFAF8; --ink: #1D1D1C; --ink-2: #5F5E59; --ink-3: #7F7D76;
+  --line: rgba(29, 29, 28, .13); --line-strong: rgba(29, 29, 28, .26);
+  --orange: #F2551D; --orange-bg: #FFF4EE; --green: #2F9E5A;
+  --f-display: "Geist", "Helvetica Neue", Arial, sans-serif; --f-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --gut: 16px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font-family: var(--f-display); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; }
+.mono { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
+.o { color: var(--orange); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; letter-spacing: -.035em; color: var(--ink); text-decoration: none; }
+.brand .vx { width: 34px; height: 30px; display: block; }
+.brand i { font-style: normal; color: var(--orange); }
+
+main { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+.hero { padding: 10px 0 60px; text-align: center; width: 100%; }
+.eyebrow { font-size: 12px; color: var(--orange); display: inline-flex; align-items: center; gap: 8px; }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(47, 158, 90, .18); }
+h1 { margin: 16px auto 0; font-size: clamp(54px, 9vw, 120px); font-weight: 500; letter-spacing: -.06em; line-height: .96; max-width: 12em; text-wrap: balance; }
+
+.lede { margin: 18px auto 0; max-width: 27em; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.sf { margin: 26px auto 0; max-width: 560px; display: flex; text-align: left; }
+.sf input[type=email] { flex: 1; min-width: 0; height: 60px; padding: 0 18px; font-size: 18px; border: 1px solid var(--ink); border-right: 0; border-radius: 0; background: var(--card); outline: none; -webkit-appearance: none; appearance: none; }
+.sf input[type=email]:focus { box-shadow: inset 0 0 0 1px var(--ink); }
+.sf input::placeholder { color: var(--ink-3); }
+.sf button { height: 60px; padding: 0 20px; border: 0; border-radius: 0; background: var(--orange); color: var(--ink); font-family: var(--f-mono); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; white-space: nowrap; }
+.sf button:hover { background: #E04A14; }
+.sf button:disabled { opacity: .6; cursor: default; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.note { margin: 12px auto 0; max-width: 560px; text-wrap: balance; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.note.err { color: #C8452B; }
+.done { display: none; margin: 26px auto 0; max-width: 560px; padding: 20px; border: 1px solid var(--ink); background: var(--card); text-align: left; }
+.done b { display: block; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+.done span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.sent .sf, .sent .note { display: none; }
+.sent .done { display: block; }
+
+footer { padding: 20px 0 26px; text-align: center; font-size: 10.5px; line-height: 1.8; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 520px) {
+  .top { padding: 16px 0; }
+  .hero { padding: 0 0 40px; }
+  .sf { flex-direction: column; }
+  .sf input[type=email] { border-right: 1px solid var(--ink); border-bottom: 0; flex: none; height: 56px; }
+  .sf button { height: 56px; }
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/"><span class="vx" data-vx></span><span>Tool Monsters<i>.</i></span></a>
+</header>
+
+<main class="wrap" id="page">
+  <section class="hero">
+    <span class="eyebrow mono">first edition · coming soon</span>
+    <h1>The MCP <span class="o">100.</span></h1>
+    <p class="lede">The 100 most used MCPs in Claude, every month. Who is on top, who is climbing, with the numbers.</p>
+
+    <form class="sf" id="sf" novalidate>
+      <input id="em" name="email" type="email" placeholder="you@company.com" aria-label="Your email" autocomplete="email" inputmode="email" required>
+      <input class="hp" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">get the first edition →</button>
+    </form>
+    <p class="note" id="msg">You get it by email when it's out + monthly Substack newsletter.</p>
+
+    <div class="done" role="status">
+      <b>You're on the list.</b>
+      <span>The first edition lands in your inbox as soon as it's out.</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap mono">
+  not affiliated with anthropic · <a href="/">toolmonsters.com</a>
+</footer>
+
+<script>
+(() => {
+  const DATA = /*__DATA__*/null;
+  const $ = id => document.getElementById(id);
+  const track = (n, d) => { try { window.umami && umami.track(n, d); } catch (e) {} };
+
+  // the voxel monster, same renderer as the site
+  const HEAD = ['XX.......XX', 'XXX.....XXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', 'XXOOXXXOOXX', 'XXOOXXXOOXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.'];
+  const MAT = { X: ['#F2551D', '#FF8B4E', '#B9390B'], O: ['#1D1D1C', '#4E4C48', '#0A0A09'] };
+  const voxel = (rows, depth) => {
+    const H = rows.length, cubes = new Set(), list = [];
+    rows.forEach((row, r) => [...row].forEach((v, x) => { if (v === '.') return; for (let z = 1 - depth; z < 1; z++) { cubes.add(`${x},${H - 1 - r},${z}`); list.push({ x, y: H - 1 - r, z, v }); } }));
+    const has = (x, y, z) => cubes.has(`${x},${y},${z}`), P = (x, y, z) => [x * .94 + z * .46, x * .16 - z * .34 - y];
+    list.sort((a, b) => b.z - a.z || a.x - b.x || a.y - b.y);
+    let out = '', x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const poly = (pts, f) => { const p = pts.map(q => P(...q)); p.forEach(([a, b]) => { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }); out += `<polygon points="${p.map(q => q[0].toFixed(3) + ',' + q[1].toFixed(3)).join(' ')}" fill="${f}" stroke="${f}" stroke-width=".02"/>`; };
+    list.forEach(({ x, y, z, v }) => { const [fr, tp, sd] = MAT[v];
+      if (!has(x, y + 1, z)) poly([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], tp);
+      if (!has(x + 1, y, z)) poly([[x + 1, y, z], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x + 1, y + 1, z]], sd);
+      if (!has(x, y, z - 1)) poly([[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]], fr); });
+    return `<svg viewBox="${(x0 - .2).toFixed(2)} ${(y0 - .2).toFixed(2)} ${(x1 - x0 + .4).toFixed(2)} ${(y1 - y0 + .4).toFixed(2)}" width="100%" height="100%" aria-hidden="true">${out}</svg>`;
+  };
+  document.querySelectorAll('[data-vx]').forEach(el => el.innerHTML = voxel(HEAD, 3));
+
+  // ---------- the email: FormSubmit, same inbox as the audit forms ----------
+  const f = $('sf'), msg = $('msg'), base = msg.textContent;
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'That email looks off. Check it and try again.'; msg.classList.add('err'); f.email.focus(); return; }
+    if (f._honey.value) { $('page').classList.add('sent'); return; }
+    const b = f.querySelector('button'); b.disabled = true; msg.classList.remove('err'); msg.textContent = 'Sending…';
+    try {
+      if (DATA && DATA.preview) await new Promise(r => setTimeout(r, 500));
+      else {
+        const r = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ email, source: 'mcp100_waitlist', substack_optin: 'yes', page: location.href, _subject: `MCP 100 waitlist: ${email}` }) });
+        if (!r.ok) throw 0;
+      }
+      $('page').classList.add('sent');
+      track('report_waitlist');
+    } catch (err) { b.disabled = false; msg.classList.add('err'); msg.textContent = 'That did not go through. Try again, or email hello@toolmonsters.com and we will add you by hand.'; }
+  });
+  f.email.addEventListener('input', () => { if (msg.classList.contains('err')) { msg.classList.remove('err'); msg.textContent = base; } });
+})();
+</script>
+</body>
+</html>
