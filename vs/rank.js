@@ -14,7 +14,7 @@ const TMRace = (root, o) => {
   const tools = o.tools.filter(t => H.r[t.s] && first(t) >= 0 && first(t) < last);
   const me = tools.find(t => t.s === o.me);
   const gain = (t, d) => H.r[t.s][first(t)] - H.r[t.s][d];
-  const order = d => tools.filter(t => d >= first(t) && H.p[t.s][d] > 0).sort((a, b) => H.p[b.s][d] - H.p[a.s][d]);
+  const order = d => tools.filter(t => d >= first(t) && H.r[t.s][d] > 0).sort((a, b) => H.r[a.s][d] - H.r[b.s][d]);
 
   // o.big: the homepage hero (larger heads and type). o.controls === false: no buttons, the page drives it.
   const W = Math.max(320, Math.round(root.clientWidth || 620)), narrow = W < 520, HT = narrow ? 380 : o.big ? 460 : 440;
@@ -45,6 +45,8 @@ const TMRace = (root, o) => {
 .rc-svg text { font: 400 11px/1 var(--f-mono, monospace); fill: var(--rc-soft); letter-spacing: .04em; }
 .rc-grid line { stroke: var(--rc-line); stroke-width: 1; }
 .rc-grid line.zero { stroke: var(--rc-soft); stroke-dasharray: 3 4; }
+.rc-grid line.mark { stroke: #F2551D; stroke-dasharray: 2 4; }
+.rc-svg text.mark { fill: #F2551D; }
 .rc-ln { fill: none; stroke: #BDB9B0; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .rc-ln.me { stroke: #F2551D; stroke-width: 3.2; }
 .rc-head .ring { fill: none; stroke: #BDB9B0; stroke-width: 1.5; }
@@ -77,6 +79,9 @@ const TMRace = (root, o) => {
   ticks.sort((a, b) => Math.abs(a) - Math.abs(b)).forEach(v => { if (kept.every(k => Math.abs(Y(k) - Y(v)) > 24)) kept.push(v); });
   const grid = kept.map(v => `<line class="${v ? '' : 'zero'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${m.l - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v > 0 ? '▲' + v : v < 0 ? '▼' + -v : '0'}</text>`).join('');
   const mid = Math.round(last / 2);
+  // history.json "mark": the day Claude changed its ranking. A dashed line, so the jump that day reads as theirs.
+  const mk = H.mark ? H.iso.indexOf(H.mark.iso) : -1;
+  const mark = mk > 0 ? `<line class="mark" x1="${X(mk).toFixed(1)}" x2="${X(mk).toFixed(1)}" y1="${m.t}" y2="${HT - m.b}"/><text class="mark" x="${(X(mk) - 26).toFixed(1)}" y="${m.t + 9}" text-anchor="end">${esc(H.mark.label)}</text>` : '';
   const axis = [[0, 'start'], [mid, 'middle'], [last, 'end']].map(([d, a]) => `<text x="${X(d).toFixed(1)}" y="${HT - 8}" text-anchor="${a}">${esc(H.days[d])}</text>`).join('');
 
   // final label positions: next to each head, pushed apart so they never overlap
@@ -90,7 +95,7 @@ const TMRace = (root, o) => {
     <div class="rc-top"><span class="rc-date"></span><span class="rc-prog"><i></i></span>${o.controls === false ? '' : '<button class="rc-btn rc-play" type="button"></button>'}${o.onBack ? '<button class="rc-btn rc-back" type="button">table</button>' : ''}</div>
     <svg class="rc-svg" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Places gained or lost in Claude's ranking over the last ${N} days">
       <text x="${m.l}" y="12">${narrow ? 'places gained or lost' : "places gained or lost in claude's ranking"} since ${esc(H.days[0])}</text>
-      <g class="rc-grid">${grid}${axis}</g>
+      <g class="rc-grid">${grid}${axis}${mark}</g>
       <g>${drawn.map(t => `<path class="rc-ln${t === me ? ' me' : ''}" data-s="${esc(t.s)}"/>`).join('')}</g>
       <g>${drawn.map((t, i) => { const r = R(t); return `<a href="${esc(o.href ? o.href(t.s) : '#')}"><g class="rc-head${t === me ? ' me' : ''}" data-s="${esc(t.s)}"><title>${esc(t.n)}</title>
         <clipPath id="${uid}${i}"><circle r="${r - 1.5}"/></clipPath><circle class="bg" r="${r}"/><text y="4">${esc((t.n || '?')[0])}</text>
@@ -209,7 +214,7 @@ const TMRace = (root, o) => {
     if (s0 && bySlug[s0]) { $('q').value = bySlug[s0].n; show(bySlug[s0], null, true); return; }
     const up = d.ranks.tools.filter(t => t.w && t.r <= 200 && t.w > t.r).sort((a, b) => (b.w - b.r) - (a.w - a.r)).slice(0, 8);
     $('mvList').innerHTML = up.map(t => `<button type="button" class="mv-row" data-s="${esc(t.s)}"><span class="up">▲${t.w - t.r}</span>${logo(t)}<span class="nm">${esc(t.n)}</span><small>#${t.w} → <b data-from="${t.w}" data-to="${t.r}">#${reduce ? t.r : t.w}</b></small></button>`).join('');
-    $('mvUpd').textContent = `top 200 · updated ${d.ranks.updated}`;
+    $('mvUpd').textContent = `top 200 · updated ${d.ranks.updated}${d.ranks.note ? ' · ' + d.ranks.note : ''}`;
     $('movers').hidden = !up.length;
     // each rank ticks from last week's to today's: the board shows the move, not only its result
     if (!reduce) [...$('mvList').querySelectorAll('b[data-to]')].forEach((b, i) => {
@@ -307,11 +312,11 @@ const TMRace = (root, o) => {
     if (PRETTY || !quiet) history.replaceState(null, '', urlFor(t.s));
     if (PRETTY) document.title = `${t.n} in Claude vs its competitors · Tool Monsters`;
     const comp = rivals(t);
-    const all = [t, ...comp].sort((a, b) => b.p - a.p);
+    const all = [t, ...comp].sort((a, b) => a.r - b.r);
     const me = all.indexOf(t), space = spaceOf(t), lead = all[0], next = all[me - 1], behind = all[me + 1];
     const moved = t.w ? t.w - t.r : 0;
     const climber = comp.filter(c => c.w && c.w > c.r).sort((a, b) => (b.w - b.r) - (a.w - a.r))[0];
-    const total = all.reduce((s, x) => s + x.p, 0), myShare = Math.round(t.p / total * 100);
+    const pl = n => `${fmt(n)} ${n === 1 ? 'place' : 'places'}`;
 
     // insight lines
     let first, second;
@@ -319,18 +324,19 @@ const TMRace = (root, o) => {
       first = `<b>${esc(t.n)}</b> has no direct competitor in Claude's directory yet. <span class="o">The space is yours to own.</span>`;
       second = `Overall you sit at <b>#${t.r}</b> of ${fmt(D.ranks.total)}.`;
     } else if (me === 0) {
-      first = `<b>You lead ${esc(space)}.</b> ${behind ? `${esc(behind.n)} is <span class="o">${fmt(t.p - behind.p)} points</span> behind you.` : ''}`;
+      first = `<b>You lead ${esc(space)}.</b> ${behind ? `${esc(behind.n)} is <span class="o">${pl(behind.r - t.r)}</span> behind you.` : ''}`;
       second = climber ? `<b>${esc(climber.n)}</b> climbed <span class="o">▲${climber.w - climber.r}</span> this week.` : `No competitor moved up this week.`;
     } else {
-      first = `<b>${esc(lead.n)}</b> leads ${esc(space)}, <span class="o">${fmt(lead.p - t.p)} points</span> ahead of you.`;
-      second = me === 1 ? (behind ? `<b>${esc(behind.n)}</b> is next behind you, <span class="o">${fmt(t.p - behind.p)} points</span> back.` : `One spot from #1 in ${esc(space)}.`)
-        : `Next to pass: <b>${esc(next.n)}</b>, only <span class="o">${fmt(next.p - t.p)} points</span> away.`;
+      first = `<b>${esc(lead.n)}</b> leads ${esc(space)}, <span class="o">${pl(t.r - lead.r)}</span> ahead of you.`;
+      second = me === 1 ? (behind ? `<b>${esc(behind.n)}</b> is next behind you, <span class="o">${pl(behind.r - t.r)}</span> back.` : `One spot from #1 in ${esc(space)}.`)
+        : `Next to pass: <b>${esc(next.n)}</b>, ${t.r - next.r <= 30 ? 'only ' : ''}<span class="o">${pl(t.r - next.r)}</span> away.`;
     }
     const third = climber && me !== 0 ? `<div class="sep"></div><div><div class="ins-k mono">moving fastest</div><p><b>${esc(climber.n)}</b> climbed <span class="o">▲${climber.w - climber.r}</span> ${climber.w - climber.r === 1 ? 'spot' : 'spots'} this week.</p></div>` : '';
     const ctaTitle = me === 0 && comp.length ? 'Stay #1 in ' + esc(space) : comp.length ? `Climb past ${esc(next.n)}` : 'Own your space';
     const ctaBtn = me === 0 ? 'stay on top' : 'climb the ranking';
 
-    const lo = Math.min(...all.map(x => x.p)), hi = lead.p, floor = lo - (hi - lo) * .35 - 1;
+    // bar = how close to the top of Claude's whole ranking (log scale: #10 to #100 weighs as much as #100 to #1,000)
+    const barW = x => Math.max(4, 100 - Math.log(x.r) / Math.log(Math.max(2, D.ranks.total)) * 96);
     res.innerHTML = `
       <div class="r-head">${logo(t)}<h2>${esc(t.n)}</h2><span class="space mono">${esc(space)}</span><button class="share mono" id="shareB" type="button">copy link</button></div>
       <div class="stats">
@@ -342,22 +348,19 @@ const TMRace = (root, o) => {
         <div class="board">
           <div class="b-h"><img src="data:image/png;base64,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" alt=""><b>Your competitors in Claude</b>${comp.length ? '<button class="rp mono" id="rpB" type="button">▶ replay 30 days</button>' : '<span class="mono">by popularity</span>'}</div>
           <div id="boardBody">
-          <div class="cols mono"><span>rank</span><span></span><span>connector</span><span>popularity</span><span></span><span>7d</span></div>
+          <div class="cols mono"><span>rank</span><span></span><span>connector</span><span>overall rank</span><span></span><span>7d</span></div>
           <div class="rows" id="rows" style="height:${all.length * 58}px">
             ${all.map((x, i) => { const mv = x.w ? x.w - x.r : 0; return `<div class="row${x === t ? ' me' : ''}" data-i="${i}">
-              <span class="n mono">#${i + 1}</span>${logo(x)}<span class="nm">${esc(x.n)}${x === t ? '<span class="you">YOU</span>' : ''}<span class="ov">#${x.r} overall</span></span>
-              <span class="bar"><i data-w="${Math.max(3, (x.p - floor) / (hi - floor) * 100).toFixed(1)}"></i></span>
-              <span class="sc mono" data-v="${x.p}">0</span><span class="mv mono ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : '—'}</span></div>`; }).join('')}
+              <span class="n mono">#${i + 1}</span>${logo(x)}<span class="nm">${esc(x.n)}${x === t ? '<span class="you">YOU</span>' : ''}</span>
+              <span class="bar"><i data-w="${barW(x).toFixed(1)}"></i></span>
+              <span class="sc mono" data-v="${x.r}">#${x.r}</span><span class="mv mono ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : '—'}</span></div>`; }).join('')}
           </div></div>
-          <div class="b-f mono"><span>popularity = claude's own score · more users, higher score</span><span>updated ${esc(D.ranks.updated)}</span></div>
+          <div class="b-f mono"><span>overall rank = claude's own popularity order${D.ranks.note ? ' · ' + esc(D.ranks.note) : ''}</span><span>updated ${esc(D.ranks.updated)}</span></div>
         </div>
         <div class="ins">
           <div><div class="ins-k mono">${me === 0 && comp.length ? 'you lead' : 'who is ahead'}</div><p>${first}</p></div>
           <div class="sep"></div>
           <div><div class="ins-k mono">${me === 0 ? 'watch' : me === 1 ? 'behind you' : 'within reach'}</div><p>${second}</p></div>
-          ${comp.length ? `<div class="sep"></div><div><div class="ins-k mono">your share of ${esc(space)}</div>
-            <div class="share-bar">${all.map(x => `<span class="${x === t ? 'me' : ''}" style="flex-grow:${reduce ? x.p : 1}" data-g="${x.p}" title="${esc(x.n)}">${x.p / total > .09 ? logo(x, '') : ''}</span>`).join('')}</div>
-            <div class="share-l mono"><span style="color:var(--orange)">you · ${myShare}%</span><span>${all.length - 1} competitors · ${100 - myShare}%</span></div></div>` : ''}
           ${third}
           ${ctaHTML(ctaTitle, `Free audit: what moves ${esc(t.n)} up in Claude, within 48h.`, ctaBtn, t.n)}
         </div>
@@ -382,13 +385,13 @@ const TMRace = (root, o) => {
     }
     $('shareB').addEventListener('click', () => { const u = new URL(urlFor(t.s), location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => $('shareB').textContent = 'link copied', () => prompt('Copy this link', u)); });
 
-    // the wow: rows start in a shuffled stack, bars and scores grow, then everyone slides into the real order
+    // the wow: rows start in a shuffled stack, bars and ranks grow, then everyone slides into the real order
     const rows = [...res.querySelectorAll('.row')], RH = 58;
     const place = order => order.forEach((r, i) => r.style.transform = `translateY(${i * RH}px)`);
-    const final = () => { place(rows); rows.forEach(r => { r.querySelector('.bar i').style.width = r.querySelector('.bar i').dataset.w + '%'; }); count(); res.querySelectorAll('.share-bar span').forEach(s => s.style.flexGrow = s.dataset.g); };
+    const final = () => { place(rows); rows.forEach(r => { r.querySelector('.bar i').style.width = r.querySelector('.bar i').dataset.w + '%'; }); count(); };
     const count = () => {
       const els = [...res.querySelectorAll('.sc')], t0 = performance.now(), ms = reduce ? 0 : 1100;
-      const tick = () => { const p = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, e = 1 - Math.pow(1 - p, 3); els.forEach(el => el.textContent = fmt(+el.dataset.v * e)); if (p < 1) requestAnimationFrame(tick); };
+      const tick = () => { const p = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, e = 1 - Math.pow(1 - p, 3); els.forEach(el => el.textContent = '#' + fmt(Math.max(1, Math.round(+el.dataset.v * e)))); if (p < 1) requestAnimationFrame(tick); };
       tick();
     };
     if (reduce || all.length < 2) { rows.forEach(r => r.style.transition = 'none'); final(); return; }
