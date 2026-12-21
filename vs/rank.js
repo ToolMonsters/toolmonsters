@@ -283,7 +283,7 @@ const TMRace = (root, o) => {
 
   const track = (name, props) => { try { if (window.umami) umami.track(name, props); } catch (e) { /* analytics must never break the page */ } };
 
-  const REPORT_URL = '';   // the mailer's web app address; empty = every request reaches us by email
+  const REPORT_URL = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';   // the mailer's web app address; empty = every request reaches us by email
   const ctaHTML = (title, cap, btn, tool, slug = '') => `<div class="cta" id="cta"><h3>${title}</h3><p class="cap">${cap}</p>
     <form id="ctaF"><input type="email" name="email" placeholder="Work email" required autocomplete="email" aria-label="Work email"><input type="hidden" name="tool" value="${esc(tool)}"><input type="hidden" name="slug" value="${esc(slug)}"><button type="submit">${btn} →</button></form><div class="msg" id="ctaM"></div></div>`;
   const wireCta = () => {
@@ -349,7 +349,7 @@ const TMRace = (root, o) => {
     // bar = how close to the top of Claude's whole ranking (log scale: #10 to #100 weighs as much as #100 to #1,000)
     const barW = x => Math.max(4, 100 - Math.log(x.r) / Math.log(Math.max(2, D.ranks.total)) * 96);
     res.innerHTML = `
-      <div class="r-head">${logo(t)}<h2>${esc(t.n)}</h2><span class="space mono">${esc((space.charAt(0).toUpperCase() + space.slice(1)).replace(/\bb2b\b/ig, 'B2B'))}</span><button class="share mono" id="shareB" type="button">Copy link</button></div>
+      <div class="r-head">${logo(t)}<h2>${esc(t.n)}</h2><span class="space mono">${esc((space.charAt(0).toUpperCase() + space.slice(1)).replace(/\b(b2b|crm|seo|hr|ai|erp|api|sql)\b/ig, x => x.toUpperCase()))}</span><button class="share mono" id="shareB" type="button">Copy link</button></div>
       <div class="stats">
         <div class="st hl"><b>#${comp.length ? me + 1 : 1}<small> of ${all.length}</small></b><span class="mono">Against your competitors</span></div>
         <div class="st"><b>#${t.r}</b><span class="mono">of ${fmt(D.ranks.total)} in Claude</span></div>

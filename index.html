@@ -1136,7 +1136,7 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
   load().then(d => { if (!d) return; const c = new URLSearchParams(location.search).get('c'); const t = c && d.tools.find(x => x.s === c.toLowerCase() || norm(x.n) === norm(c)); if (t) run(t); });
 
   // ---------- the full report, by email ----------
-  const REPORT_URL = '';   // the mailer's web app address (report-mailer/url.txt); empty = every request reaches us by email
+  const REPORT_URL = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';   // the mailer's web app address (report-mailer/url.txt); empty = every request reaches us by email
   const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   $('req').addEventListener('submit', async e => {
     e.preventDefault();
