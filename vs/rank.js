@@ -35,14 +35,14 @@ const TMRace = (root, o) => {
   if (!document.getElementById('tm-race-css')) document.head.insertAdjacentHTML('beforeend', `<style id="tm-race-css">
 .rc { --rc-dim: var(--ink-2, #5F5E59); --rc-soft: var(--ink-3, #7F7D76); --rc-line: var(--line, rgba(29,29,28,.13)); }
 .rc-top { display: flex; align-items: center; gap: 14px; padding: 0 2px 6px; }
-.rc-date { font: 500 clamp(20px, 2.2vw, 28px)/1 var(--f-mono, monospace); letter-spacing: .02em; text-transform: uppercase; min-width: 4.4em; font-variant-numeric: tabular-nums; }
+.rc-date { font: 500 clamp(20px, 2.2vw, 28px)/1 var(--f-display, Geist, Arial, sans-serif); letter-spacing: -.005em; min-width: 4.4em; font-variant-numeric: tabular-nums; }
 .rc-prog { flex: 1; height: 3px; background: var(--rc-line); position: relative; }
 .rc-prog i { position: absolute; inset: 0 auto 0 0; width: 100%; background: #F2551D; }
-.rc-btn { border: 1px solid var(--ink, #1D1D1C); background: none; color: var(--ink, #1D1D1C); padding: 9px 12px; font: 500 11.5px/1 var(--f-mono, monospace); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.rc-btn { border: 1px solid var(--ink, #1D1D1C); background: none; color: var(--ink, #1D1D1C); padding: 9px 12px; font: 500 14px/1 var(--f-display, Geist, Arial, sans-serif); letter-spacing: -.005em; cursor: pointer; white-space: nowrap; }
 .rc-btn:hover { background: var(--ink, #1D1D1C); color: var(--paper, #F1F0EE); }
 .rc-play { background: #F2551D; }
 .rc-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.rc-svg text { font: 400 11px/1 var(--f-mono, monospace); fill: var(--rc-soft); letter-spacing: .04em; }
+.rc-svg text { font: 400 13px/1 var(--f-display, Geist, Arial, sans-serif); fill: var(--rc-soft); letter-spacing: -.005em; }
 .rc-grid line { stroke: var(--rc-line); stroke-width: 1; }
 .rc-grid line.zero { stroke: var(--rc-soft); stroke-dasharray: 3 4; }
 .rc-grid line.mark { stroke: #F2551D; stroke-dasharray: 2 4; }
@@ -52,7 +52,7 @@ const TMRace = (root, o) => {
 .rc-head .ring { fill: none; stroke: #BDB9B0; stroke-width: 1.5; }
 .rc-head.me .ring { stroke: #F2551D; stroke-width: 3; }
 .rc-head .bg { fill: #fff; }
-.rc-head text { font: 600 12px/1 var(--f-mono, monospace); fill: #5F5E59; text-anchor: middle; }
+.rc-head text { font: 600 14px/1 var(--f-display, Geist, Arial, sans-serif); fill: #5F5E59; text-anchor: middle; }
 .rc-head { cursor: pointer; }
 .rc-lab text { font-size: 12px; }
 .rc-lab .d { font-weight: 500; }
@@ -65,7 +65,7 @@ const TMRace = (root, o) => {
 .rc-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .rc-legend img, .rc-legend i { width: 16px; height: 16px; border-radius: 50%; background: #fff; object-fit: contain; font-style: normal; }
 .rc-legend .me { color: #F2551D; font-weight: 500; }
-.rc-ev { margin-top: 10px; min-height: 1.5em; font: 400 11.5px/1.5 var(--f-mono, monospace); letter-spacing: .05em; text-transform: uppercase; color: var(--rc-dim); }
+.rc-ev { margin-top: 10px; min-height: 1.5em; font: 400 14px/1.5 var(--f-display, Geist, Arial, sans-serif); letter-spacing: -.005em; color: var(--rc-dim); }
 .rc-ev b { color: #F2551D; font-weight: 500; }
 .rc-big .rc-lab text { font-size: 13.5px; } .rc-big .rc-lab .nm { font-size: 15.5px; } .rc-big .rc-live { font-size: 14px !important; }
 .rc-big .rc-ln { stroke-width: 2; } .rc-big .rc-ln.me { stroke-width: 4; }
@@ -92,9 +92,9 @@ const TMRace = (root, o) => {
   labs.forEach(l => l.y = Math.min(HT - m.b, Math.max(m.t, l.y)));
 
   root.innerHTML = `<div class="rc${o.big ? ' rc-big' : ''}">
-    <div class="rc-top"><span class="rc-date"></span><span class="rc-prog"><i></i></span>${o.controls === false ? '' : '<button class="rc-btn rc-play" type="button"></button>'}${o.onBack ? '<button class="rc-btn rc-back" type="button">table</button>' : ''}</div>
+    <div class="rc-top"><span class="rc-date"></span><span class="rc-prog"><i></i></span>${o.controls === false ? '' : '<button class="rc-btn rc-play" type="button"></button>'}${o.onBack ? '<button class="rc-btn rc-back" type="button">Table</button>' : ''}</div>
     <svg class="rc-svg" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Places gained or lost in Claude's ranking over the last ${N} days">
-      <text x="${m.l}" y="12">${narrow ? 'places gained or lost' : "places gained or lost in claude's ranking"} since ${esc(H.days[0])}</text>
+      <text x="${m.l}" y="12">${narrow ? 'Places gained or lost' : "Places gained or lost in Claude's ranking"} since ${esc(H.days[0])}</text>
       <g class="rc-grid">${grid}${axis}${mark}</g>
       <g>${drawn.map(t => `<path class="rc-ln${t === me ? ' me' : ''}" data-s="${esc(t.s)}"/>`).join('')}</g>
       <g>${drawn.map((t, i) => { const r = R(t); return `<a href="${esc(o.href ? o.href(t.s) : '#')}"><g class="rc-head${t === me ? ' me' : ''}" data-s="${esc(t.s)}"><title>${esc(t.n)}</title>
@@ -148,11 +148,11 @@ const TMRace = (root, o) => {
   };
 
   let raf = 0, guard = 0, playing = false;
-  const rest = () => { playing = false; cancelAnimationFrame(raf); clearTimeout(guard); draw(last, true); showLabs(true); if (btn) btn.textContent = `▶ replay ${N} days`; ev.innerHTML = summary(); };
+  const rest = () => { playing = false; cancelAnimationFrame(raf); clearTimeout(guard); draw(last, true); showLabs(true); if (btn) btn.textContent = `▶ Replay ${N} days`; ev.innerHTML = summary(); };
   const finish = () => { rest(); if (o.onEnd) o.onEnd(); };   // reached the end by itself (a manual stop does not count)
   const play = () => {
     cancelAnimationFrame(raf); clearTimeout(guard);
-    playing = true; if (btn) btn.textContent = '■ stop'; ev.innerHTML = ''; showLabs(false);
+    playing = true; if (btn) btn.textContent = '■ Stop'; ev.innerHTML = ''; showLabs(false);
     const t0 = performance.now() + 350; let seen = 0;
     draw(0);
     const tick = now => {
@@ -206,15 +206,16 @@ const TMRace = (root, o) => {
   DATA.then(d => {
     if (!d) return;
     D = d; d.ranks.tools.forEach(t => bySlug[t.s] = t);
+    d.ranks.updated = d.ranks.updated.replace(/^[a-z]/, c => c.toUpperCase()); d.ranks.note = (d.ranks.note || '').replace(/^[a-z]/, c => c.toUpperCase()).replace('claude', 'Claude');
     $('hdTotal').textContent = fmt(d.ranks.total);
-    $('ft').textContent = `data: claude's public connector directory · updated ${d.ranks.updated}`;
+    $('ft').textContent = `Data: Claude's public connector directory · updated ${d.ranks.updated}`;
     const tries = ['apollo', 'exa', 'granola', 'vanta', 'hubspot'].map(s => bySlug[s] || d.ranks.tools.find(t => t.s.startsWith(s))).filter(Boolean).slice(0, 4);
     $('try').insertAdjacentHTML('beforeend', tries.map(t => `<button type="button" data-s="${esc(t.s)}">${logo(t, '')}${esc(t.n)}</button>`).join(''));
     const s0 = new URLSearchParams(location.search).get('t') || document.documentElement.dataset.slug;
     if (s0 && bySlug[s0]) { $('q').value = bySlug[s0].n; show(bySlug[s0], null, true); return; }
     const up = d.ranks.tools.filter(t => t.w && t.r <= 200 && t.w > t.r).sort((a, b) => (b.w - b.r) - (a.w - a.r)).slice(0, 8);
     $('mvList').innerHTML = up.map(t => `<button type="button" class="mv-row" data-s="${esc(t.s)}"><span class="up">▲${t.w - t.r}</span>${logo(t)}<span class="nm">${esc(t.n)}</span><small>#${t.w} → <b data-from="${t.w}" data-to="${t.r}">#${reduce ? t.r : t.w}</b></small></button>`).join('');
-    $('mvUpd').textContent = `top 200 · updated ${d.ranks.updated}${d.ranks.note ? ' · ' + d.ranks.note : ''}`;
+    $('mvUpd').textContent = `Top 200 · updated ${d.ranks.updated}${d.ranks.note ? ' · ' + d.ranks.note : ''}`;
     $('movers').hidden = !up.length;
     // each rank ticks from last week's to today's: the board shows the move, not only its result
     if (!reduce) [...$('mvList').querySelectorAll('b[data-to]')].forEach((b, i) => {
@@ -275,27 +276,37 @@ const TMRace = (root, o) => {
   const pick = (t, typed) => {
     hits = []; drawSug(); q.blur();
     res.hidden = false; $('movers').hidden = true;
-    res.innerHTML = `<div class="checking mono">checking <b>${fmt(D.ranks.total)}</b> connectors · finding your competitors…</div>`;
+    res.innerHTML = `<div class="checking mono">Checking <b>${fmt(D.ranks.total)}</b> connectors · finding your competitors…</div>`;
     res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     clearTimeout(timer); timer = setTimeout(() => show(t, typed), reduce ? 0 : 750);
   };
 
   const track = (name, props) => { try { if (window.umami) umami.track(name, props); } catch (e) { /* analytics must never break the page */ } };
 
-  const ctaHTML = (title, cap, btn, tool) => `<div class="cta" id="cta"><h3>${title}</h3><p class="cap">${cap}</p>
-    <form id="ctaF"><input type="email" name="email" placeholder="Work email" required autocomplete="email" aria-label="Work email"><input type="hidden" name="tool" value="${esc(tool)}"><button type="submit">${btn} →</button></form><div class="msg" id="ctaM"></div></div>`;
+  const REPORT_URL = '';   // the mailer's web app address; empty = every request reaches us by email
+  const ctaHTML = (title, cap, btn, tool, slug = '') => `<div class="cta" id="cta"><h3>${title}</h3><p class="cap">${cap}</p>
+    <form id="ctaF"><input type="email" name="email" placeholder="Work email" required autocomplete="email" aria-label="Work email"><input type="hidden" name="tool" value="${esc(tool)}"><input type="hidden" name="slug" value="${esc(slug)}"><button type="submit">${btn} →</button></form><div class="msg" id="ctaM"></div></div>`;
   const wireCta = () => {
     const f = $('ctaF'); if (!f) return;
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const b = f.querySelector('button'); b.disabled = true; $('ctaM').textContent = 'sending…';
+      const b = f.querySelector('button'); b.disabled = true; $('ctaM').textContent = 'Sending…';
       try {
-        const r = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ email: f.email.value, tool: f.tool.value, source: 'rank_page', _subject: `Rank page audit: ${f.tool.value}` }) });
-        if (!r.ok) throw 0;
-        $('cta').classList.add('sent'); $('ctaM').textContent = `Got it. Your audit for ${f.tool.value} lands in your inbox within 48h.`;
+        const email = f.email.value.trim(), tool = f.tool.value, slug = f.slug.value;
+        let sent = false;
+        // same mailer as the homepage: the full report leaves at once, or the request reaches us by email
+        if (REPORT_URL && slug) try {
+          const m = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email, slug }) });
+          sent = !!(await m.json()).ok;
+        } catch (err) { sent = false; }
+        if (!sent) {
+          const r = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ email, tool, source: 'rank_page', _subject: `${slug ? 'Send full report' : 'Get listed'} · ${tool}`, _template: 'table', _captcha: 'false' }) });
+          if (!r.ok) throw 0;
+        }
+        $('cta').classList.add('sent'); $('ctaM').textContent = sent ? `Sent. The full report for ${tool} is in your inbox.` : slug ? `Got it. We'll send the full report for ${tool} to ${email}.` : `Got it. We'll write to ${email} about ${tool}.`;
         track('rank_page_audit', { tool: f.tool.value });
-      } catch (err) { b.disabled = false; $('ctaM').textContent = 'That did not go through. Email hello@toolmonsters.com and we will run it by hand.'; }
+      } catch (err) { b.disabled = false; $('ctaM').textContent = 'That did not go through. Email hello@toolmonsters.com and we will send it by hand.'; }
     });
   };
 
@@ -303,9 +314,9 @@ const TMRace = (root, o) => {
     res.hidden = false; $('movers').hidden = true;
     if (!t) {
       track('rank_page_search', { tool: typed, found: false });
-      res.innerHTML = `<div class="nf"><div><span class="mono" style="font-size:11px;color:var(--orange)">not found</span><h2><b style="font-weight:500">${esc(typed)}</b> isn't in Claude's connector directory.</h2>
+      res.innerHTML = `<div class="nf"><div><span class="mono" style="font-size:14px;color:var(--orange)">Not found</span><h2><b style="font-weight:500">${esc(typed)}</b> isn't in Claude's connector directory.</h2>
         <p>Buyers who ask Claude for a tool like yours get one of the ${fmt(D.ranks.total)} that are listed. We get you listed, verified, and ranked.</p></div>
-        <div class="ins">${ctaHTML('Get listed and verified', `Free audit: what it takes to get ${esc(typed)} into Claude, within 48h.`, 'get listed', typed)}</div></div>`;
+        <div class="ins">${ctaHTML('Get listed and verified', `Free: what it takes to get ${esc(typed)} into Claude.`, 'Get listed', typed)}</div></div>`;
       res.querySelector('.cta').style.margin = '-24px'; wireCta(); return;
     }
     track('rank_page_search', { tool: t.n, found: true });
@@ -331,38 +342,38 @@ const TMRace = (root, o) => {
       second = me === 1 ? (behind ? `<b>${esc(behind.n)}</b> is next behind you, <span class="o">${pl(behind.r - t.r)}</span> back.` : `One spot from #1 in ${esc(space)}.`)
         : `Next to pass: <b>${esc(next.n)}</b>, ${t.r - next.r <= 30 ? 'only ' : ''}<span class="o">${pl(t.r - next.r)}</span> away.`;
     }
-    const third = climber && me !== 0 ? `<div class="sep"></div><div><div class="ins-k mono">moving fastest</div><p><b>${esc(climber.n)}</b> climbed <span class="o">▲${climber.w - climber.r}</span> ${climber.w - climber.r === 1 ? 'spot' : 'spots'} this week.</p></div>` : '';
+    const third = climber && me !== 0 ? `<div class="sep"></div><div><div class="ins-k mono">Moving fastest</div><p><b>${esc(climber.n)}</b> climbed <span class="o">▲${climber.w - climber.r}</span> ${climber.w - climber.r === 1 ? 'spot' : 'spots'} this week.</p></div>` : '';
     const ctaTitle = me === 0 && comp.length ? 'Stay #1 in ' + esc(space) : comp.length ? `Climb past ${esc(next.n)}` : 'Own your space';
-    const ctaBtn = me === 0 ? 'stay on top' : 'climb the ranking';
+    const ctaBtn = 'Email me the full report';
 
     // bar = how close to the top of Claude's whole ranking (log scale: #10 to #100 weighs as much as #100 to #1,000)
     const barW = x => Math.max(4, 100 - Math.log(x.r) / Math.log(Math.max(2, D.ranks.total)) * 96);
     res.innerHTML = `
-      <div class="r-head">${logo(t)}<h2>${esc(t.n)}</h2><span class="space mono">${esc(space)}</span><button class="share mono" id="shareB" type="button">copy link</button></div>
+      <div class="r-head">${logo(t)}<h2>${esc(t.n)}</h2><span class="space mono">${esc((space.charAt(0).toUpperCase() + space.slice(1)).replace(/\bb2b\b/ig, 'B2B'))}</span><button class="share mono" id="shareB" type="button">Copy link</button></div>
       <div class="stats">
-        <div class="st hl"><b>#${comp.length ? me + 1 : 1}<small> of ${all.length}</small></b><span class="mono">vs your competitors</span></div>
-        <div class="st"><b>#${t.r}</b><span class="mono">of ${fmt(D.ranks.total)} in claude</span></div>
-        <div class="st"><b class="${moved > 0 ? 'up' : moved < 0 ? 'dn' : ''}">${moved > 0 ? '<span class="tri"></span>' + moved : moved < 0 ? '<span class="tri d"></span>' + -moved : '='}</b><span class="mono">${Math.abs(moved) === 1 ? 'spot this week' : moved ? 'spots this week' : 'no move this week'}</span></div>
+        <div class="st hl"><b>#${comp.length ? me + 1 : 1}<small> of ${all.length}</small></b><span class="mono">Against your competitors</span></div>
+        <div class="st"><b>#${t.r}</b><span class="mono">of ${fmt(D.ranks.total)} in Claude</span></div>
+        <div class="st"><b class="${moved > 0 ? 'up' : moved < 0 ? 'dn' : ''}">${moved > 0 ? '<span class="tri"></span>' + moved : moved < 0 ? '<span class="tri d"></span>' + -moved : '='}</b><span class="mono">${Math.abs(moved) === 1 ? 'spot this week' : moved ? 'spots this week' : 'No move this week'}</span></div>
       </div>
       <div class="body">
         <div class="board">
-          <div class="b-h"><img src="data:image/png;base64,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" alt=""><b>Your competitors in Claude</b>${comp.length ? '<button class="rp mono" id="rpB" type="button">▶ replay 30 days</button>' : '<span class="mono">by popularity</span>'}</div>
+          <div class="b-h"><img src="data:image/png;base64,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" alt=""><b>Your competitors in Claude</b>${comp.length ? '<button class="rp mono" id="rpB" type="button">▶ Replay 30 days</button>' : '<span class="mono">By popularity</span>'}</div>
           <div id="boardBody">
-          <div class="cols mono"><span>rank</span><span></span><span>connector</span><span>overall rank</span><span></span><span>7d</span></div>
+          <div class="cols mono"><span>Rank</span><span></span><span>Connector</span><span>Overall rank</span><span></span><span>7d</span></div>
           <div class="rows" id="rows" style="height:${all.length * 58}px">
             ${all.map((x, i) => { const mv = x.w ? x.w - x.r : 0; return `<div class="row${x === t ? ' me' : ''}" data-i="${i}">
-              <span class="n mono">#${i + 1}</span>${logo(x)}<span class="nm">${esc(x.n)}${x === t ? '<span class="you">YOU</span>' : ''}</span>
+              <span class="n mono">#${i + 1}</span>${logo(x)}<span class="nm">${esc(x.n)}${x === t ? '<span class="you">You</span>' : ''}</span>
               <span class="bar"><i data-w="${barW(x).toFixed(1)}"></i></span>
               <span class="sc mono" data-v="${x.r}">#${x.r}</span><span class="mv mono ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : '—'}</span></div>`; }).join('')}
           </div></div>
-          <div class="b-f mono"><span>overall rank = claude's own popularity order${D.ranks.note ? ' · ' + esc(D.ranks.note) : ''}</span><span>updated ${esc(D.ranks.updated)}</span></div>
+          <div class="b-f mono"><span>Overall rank = Claude's own popularity order${D.ranks.note ? ' · ' + esc(D.ranks.note) : ''}</span><span>Updated ${esc(D.ranks.updated)}</span></div>
         </div>
         <div class="ins">
-          <div><div class="ins-k mono">${me === 0 && comp.length ? 'you lead' : 'who is ahead'}</div><p>${first}</p></div>
+          <div><div class="ins-k mono">${me === 0 && comp.length ? 'You lead' : 'Who is ahead'}</div><p>${first}</p></div>
           <div class="sep"></div>
-          <div><div class="ins-k mono">${me === 0 ? 'watch' : me === 1 ? 'behind you' : 'within reach'}</div><p>${second}</p></div>
+          <div><div class="ins-k mono">${me === 0 ? 'Watch' : me === 1 ? 'Behind you' : 'Within reach'}</div><p>${second}</p></div>
           ${third}
-          ${ctaHTML(ctaTitle, `Free audit: what moves ${esc(t.n)} up in Claude, within 48h.`, ctaBtn, t.n)}
+          ${ctaHTML(ctaTitle, `Free: every competitor, and what buyers ask for that ${esc(t.n)} is missing.`, ctaBtn, t.n, t.s)}
         </div>
       </div>`;
     wireCta();
@@ -371,19 +382,19 @@ const TMRace = (root, o) => {
     if (rpB) {
       getHist();   // warm it up so the click starts at once
       rpB.addEventListener('click', async () => {
-        rpB.disabled = true; rpB.textContent = 'loading…';
+        rpB.disabled = true; rpB.textContent = 'Loading…';
         const hist = await getHist();
         if (!hist || !hist.r[t.s]) { rpB.hidden = true; return; }
         rpB.hidden = true; track('rank_page_replay', { tool: t.n });
         // the chart takes the place of the table; "table" in its top bar brings the table back
         const body = $('boardBody'), table = body.innerHTML;
-        const back = () => { body.innerHTML = table; rpB.hidden = false; rpB.disabled = false; rpB.textContent = '▶ replay 30 days'; };
+        const back = () => { body.innerHTML = table; rpB.hidden = false; rpB.disabled = false; rpB.textContent = '▶ Replay 30 days'; };
         TMRace(body, { tools: all, me: t.s, hist, href: urlFor, onBack: back }).play();
       });
       // a link ending in ?replay=1 opens straight on the replay (for sharing "watch your last 30 days")
       if (AUTO_REPLAY && !window.__replayed) { window.__replayed = 1; setTimeout(() => rpB.click(), 1600); }
     }
-    $('shareB').addEventListener('click', () => { const u = new URL(urlFor(t.s), location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => $('shareB').textContent = 'link copied', () => prompt('Copy this link', u)); });
+    $('shareB').addEventListener('click', () => { const u = new URL(urlFor(t.s), location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => $('shareB').textContent = 'Link copied', () => prompt('Copy this link', u)); });
 
     // the wow: rows start in a shuffled stack, bars and ranks grow, then everyone slides into the real order
     const rows = [...res.querySelectorAll('.row')], RH = 58;
