@@ -1,5 +1,5 @@
 // Tells our mailer each time somebody checks a tool on the site, types a name without finishing, or opens the ranking.
-// One alert per tool and per visit. Bots are ignored. Open the site with ?me=1 once to silence a browser, ?me=0 to undo.
+// The same tool is not repeated within 10 minutes. Bots are ignored. Open the site with ?me=1 once to silence a browser, ?me=0 to undo.
 (() => {
   window.tmAlert = { check() {}, typing() {}, opened() {} };
   const URL_ = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';
@@ -11,16 +11,17 @@
   if (!URL_ || !/(^|\.)toolmonsters\.com$/.test(location.hostname) || navigator.webdriver || /bot|crawl|spider|headless|lighthouse|preview|facebookexternalhit/i.test(navigator.userAgent)) return;
 
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  let seen = [], from = document.referrer || 'direct', sent = 0, wait = null, timer = 0;
+  const AGAIN = 10 * 60 * 1000;
+  let seen = {}, from = document.referrer || 'direct', sent = 0, wait = null, timer = 0;
   try {
-    seen = JSON.parse(sessionStorage.getItem('tm_seen') || '[]');
+    seen = JSON.parse(sessionStorage.getItem('tm_seen2') || '{}');
     from = sessionStorage.getItem('tm_from') || from; sessionStorage.setItem('tm_from', from);
   } catch (e) { /* no storage: one page is one visit */ }
 
   const send = (keys, d) => {
-    if (seen.includes(keys[0]) || ++sent > 10) return;
-    seen.push(...keys);
-    try { sessionStorage.setItem('tm_seen', JSON.stringify(seen)); } catch (e) { /* same */ }
+    if (Date.now() - (seen[keys[0]] || 0) < AGAIN || ++sent > 20) return;
+    keys.forEach(k => seen[k] = Date.now());
+    try { sessionStorage.setItem('tm_seen2', JSON.stringify(seen)); } catch (e) { /* same */ }
     // text/plain + no-cors: a simple request that still leaves when the tab is being closed
     fetch(URL_, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ alert: { ...d, from, page: location.href } }) }).catch(() => {});
   };
