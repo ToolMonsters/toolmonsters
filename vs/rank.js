@@ -213,6 +213,7 @@ const TMRace = (root, o) => {
     $('try').insertAdjacentHTML('beforeend', tries.map(t => `<button type="button" data-s="${esc(t.s)}">${logo(t, '')}${esc(t.n)}</button>`).join(''));
     const s0 = new URLSearchParams(location.search).get('t') || document.documentElement.dataset.slug;
     if (s0 && bySlug[s0]) { $('q').value = bySlug[s0].n; show(bySlug[s0], null, true); return; }
+    if (window.tmAlert) tmAlert.opened();
     const up = d.ranks.tools.filter(t => t.w && t.r <= 200 && t.w > t.r).sort((a, b) => (b.w - b.r) - (a.w - a.r)).slice(0, 8);
     $('mvList').innerHTML = up.map(t => `<button type="button" class="mv-row" data-s="${esc(t.s)}"><span class="up">▲${t.w - t.r}</span>${logo(t)}<span class="nm">${esc(t.n)}</span><small>#${t.w} → <b data-from="${t.w}" data-to="${t.r}">#${reduce ? t.r : t.w}</b></small></button>`).join('');
     $('mvUpd').textContent = `Top 200 · updated ${d.ranks.updated}${d.ranks.note ? ' · ' + d.ranks.note : ''}`;
@@ -253,7 +254,7 @@ const TMRace = (root, o) => {
     sug.innerHTML = hits.map((t, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${logo(t)}<span>${esc(t.n)}</span><small>#${t.r}</small></button>`).join('');
     sug.hidden = false;
   };
-  q.addEventListener('input', () => { hits = find(q.value); cur = -1; drawSug(); });
+  q.addEventListener('input', () => { hits = find(q.value); cur = -1; drawSug(); if (window.tmAlert) tmAlert.typing(q.value, hits[0]); });
   q.addEventListener('keydown', e => {
     if (!hits.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; drawSug(); }
@@ -314,12 +315,14 @@ const TMRace = (root, o) => {
     res.hidden = false; $('movers').hidden = true;
     if (!t) {
       track('rank_page_search', { tool: typed, found: false });
+      if (window.tmAlert) tmAlert.check(typed, 0);
       res.innerHTML = `<div class="nf"><div><span class="mono" style="font-size:14px;color:var(--orange)">Not found</span><h2><b style="font-weight:500">${esc(typed)}</b> isn't in Claude's connector directory.</h2>
         <p>Buyers who ask Claude for a tool like yours get one of the ${fmt(D.ranks.total)} that are listed. We get you listed, verified, and ranked.</p></div>
         <div class="ins">${ctaHTML('Get listed and verified', `Free: what it takes to get ${esc(typed)} into Claude.`, 'Get listed', typed)}</div></div>`;
       res.querySelector('.cta').style.margin = '-24px'; wireCta(); return;
     }
     track('rank_page_search', { tool: t.n, found: true });
+    if (window.tmAlert) tmAlert[quiet ? 'opened' : 'check'](t.n, t.r);
     if (PRETTY || !quiet) history.replaceState(null, '', urlFor(t.s));
     if (PRETTY) document.title = `${t.n} in Claude vs its competitors · Tool Monsters`;
     const comp = rivals(t);

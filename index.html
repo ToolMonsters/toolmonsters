@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<script src="/alert.js"></script>
 </head>
 <body>
 <style>
@@ -994,7 +995,7 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
     ckSug.hidden = false;
   };
   ckIn.addEventListener('focus', load);
-  ckIn.addEventListener('input', async () => { await load(); hits = find(ckIn.value); cur = -1; drawSug(); ckSlot.innerHTML = MAG; });
+  ckIn.addEventListener('input', async () => { await load(); hits = find(ckIn.value); cur = -1; drawSug(); ckSlot.innerHTML = MAG; if (window.tmAlert) tmAlert.typing(ckIn.value, hits[0]); });
   ckIn.addEventListener('keydown', e => {
     if (!hits.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; drawSug(); }
@@ -1034,12 +1035,13 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
   const setState = s => { stage.dataset.state = s; };
   const toast = msg => { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); };
 
-  function run(t, typed) {
+  function run(t, typed, opened) {
     runT.forEach(clearTimeout); runT = []; stopScene();
     hits = []; drawSug();
     t = t || { n: typed, s: '', r: 0, i: '' };
     current = t; ckIn.value = t.n; ckSlot.innerHTML = t.r ? lg(t, 'sm') : MAG;
     track('rank_search', { tool: t.n, found: !!t.r });
+    if (window.tmAlert) tmAlert[opened ? 'opened' : 'check'](t.n, t.r);
     const rivals = t.r ? rivalsOf(t) : [];
     // analysis: four real steps, each a fraction of a second
     $('ldLg').outerHTML = lg(t, 'xl').replace('class="lg xl"', 'class="lg xl" id="ldLg"'); $('ldName').textContent = t.n;
@@ -1133,7 +1135,7 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
   chipbar.addEventListener('click', () => { if (chipbar.getAttribute('href') === '#top') setTimeout(() => ckIn.focus({ preventScroll: true }), 600); });
 
   // a link with ?c=<connector> opens the page on that connector's check
-  load().then(d => { if (!d) return; const c = new URLSearchParams(location.search).get('c'); const t = c && d.tools.find(x => x.s === c.toLowerCase() || norm(x.n) === norm(c)); if (t) run(t); });
+  load().then(d => { if (!d) return; const c = new URLSearchParams(location.search).get('c'); const t = c && d.tools.find(x => x.s === c.toLowerCase() || norm(x.n) === norm(c)); if (t) run(t, '', true); });
 
   // ---------- the full report, by email ----------
   const REPORT_URL = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';   // the mailer's web app address (report-mailer/url.txt); empty = every request reaches us by email
