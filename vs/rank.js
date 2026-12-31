@@ -296,8 +296,8 @@ const TMRace = (root, o) => {
         const email = f.email.value.trim(), tool = f.tool.value, slug = f.slug.value;
         let sent = false;
         // same mailer as the homepage: the full report leaves at once, or the request reaches us by email
-        if (REPORT_URL && slug) try {
-          const m = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email, slug }) });
+        if (REPORT_URL) try {
+          const m = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(slug ? { email, slug } : { email, tool }) });
           sent = !!(await m.json()).ok;
         } catch (err) { sent = false; }
         if (!sent) {
@@ -305,7 +305,7 @@ const TMRace = (root, o) => {
             body: JSON.stringify({ email, tool, source: 'rank_page', _subject: `${slug ? 'Send full report' : 'Get listed'} · ${tool}`, _template: 'table', _captcha: 'false' }) });
           if (!r.ok) throw 0;
         }
-        $('cta').classList.add('sent'); $('ctaM').textContent = sent ? `Sent. The full report for ${tool} is in your inbox.` : slug ? `Got it. We'll send the full report for ${tool} to ${email}.` : `Got it. We'll write to ${email} about ${tool}.`;
+        $('cta').classList.add('sent'); $('ctaM').textContent = sent ? `Sent to ${email}. Not there in 5 minutes? Check spam, or write to hello@toolmonsters.com.` : slug ? `Got it. We'll send the full report for ${tool} to ${email}.` : `Got it. We'll write to ${email} about ${tool}.`;
         track('rank_page_audit', { tool: f.tool.value });
       } catch (err) { b.disabled = false; $('ctaM').textContent = 'That did not go through. Email hello@toolmonsters.com and we will send it by hand.'; }
     });
@@ -316,9 +316,9 @@ const TMRace = (root, o) => {
     if (!t) {
       track('rank_page_search', { tool: typed, found: false });
       if (window.tmAlert) tmAlert.check(typed, 0);
-      res.innerHTML = `<div class="nf"><div><span class="mono" style="font-size:14px;color:var(--orange)">Not found</span><h2><b style="font-weight:500">${esc(typed)}</b> isn't in Claude's connector directory.</h2>
-        <p>Buyers who ask Claude for a tool like yours get one of the ${fmt(D.ranks.total)} that are listed. We get you listed, verified, and ranked.</p></div>
-        <div class="ins">${ctaHTML('Get listed and verified', `Free: what it takes to get ${esc(typed)} into Claude.`, 'Get listed', typed)}</div></div>`;
+      res.innerHTML = `<div class="nf"><div><span class="mono" style="font-size:14px;color:var(--orange)">Not ranked</span><h2><b style="font-weight:500">${esc(typed)}</b> isn't a Verified connector in Claude yet.</h2>
+        <p>Only the ${fmt(D.ranks.total)} Verified connectors have a rank. If yours is listed as Community, it isn't counted here. We get you verified, then ranked.</p></div>
+        <div class="ins">${ctaHTML('Get verified', `Free: what it takes to get ${esc(typed)} verified in Claude.`, 'Get verified', typed)}</div></div>`;
       res.querySelector('.cta').style.margin = '-24px'; wireCta(); return;
     }
     track('rank_page_search', { tool: t.n, found: true });

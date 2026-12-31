@@ -1059,14 +1059,14 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
 
   function report(t, rivals) {
     // the rank and the ladder carry the first finding, so the list keeps the other three
-    const list = t.r ? checks(t, rivals).slice(1) : [['bad', `Buyers cannot connect it in Claude yet`, '']];
+    const list = t.r ? checks(t, rivals).slice(1) : [['bad', `Only Verified connectors are ranked. Community ones are not`, '']];
     const lost = list.filter(r => r[0] === 'bad').length, n = list.length;
     $('rpLg').outerHTML = lg(t, 'xl').replace('class="lg xl"', 'class="lg xl" id="rpLg"');
     $('rpName').textContent = t.n;
     const rk = $('rpRank'); rk.className = 'rank' + (t.r ? '' : ' none');
-    rk.innerHTML = t.r ? `<b><i>#</i><span id="rkN">${fmt(t.r)}</span></b><span>of ${fmt(data.total)} connectors</span>` : `<b>Not listed</b>`;
+    rk.innerHTML = t.r ? `<b><i>#</i><span id="rkN">${fmt(t.r)}</span></b><span>of ${fmt(data.total)} connectors</span>` : `<b>Not ranked</b>`;
     const v = $('rpVerdict'); v.className = 'verdict' + (lost ? '' : ' ok');
-    v.innerHTML = !t.r ? `Not in Claude's Marketplace.` : lost ? `<b><span id="vN">0</span> of ${n}</b> lost to competitors` : `<b>${n} of ${n}</b> held against competitors`;
+    v.innerHTML = !t.r ? `Not a Verified connector yet.` : lost ? `<b><span id="vN">0</span> of ${n}</b> lost to competitors` : `<b>${n} of ${n}</b> held against competitors`;
     // ladder: the connector among its best-ranked competitors, on a log scale (rank 1 = full bar)
     const rows = t.r ? rivals.slice(0, 4).concat(t).sort((a, b) => a.r - b.r) : [];
     $('rpLadWrap').hidden = rows.length < 2;
@@ -1075,12 +1075,12 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
     $('rpFind').innerHTML = list.map(([cls, title, detail]) => `<div class="fd ${cls}"><span class="fd-ic">${cls === 'ok' ? '✓' : cls === 'bad' ? '✕' : '·'}</span><div class="fd-t"><b>${title}</b>${detail ? `<small>${detail}</small>` : ''}</div></div>`).join('');
     // what comes next: the question this check cannot answer
     $('nxK').textContent = t.r ? 'Not tested yet · inside real chats' : 'First step';
-    $('nxT').textContent = t.r ? `When buyers ask Claude for what ${t.n} does, who gets offered?` : `Buyers can't connect ${t.n} in Claude yet.`;
-    $('nxP').innerHTML = t.r ? 'That takes real buyer requests, tested inside Claude: <b>the audit, $5,000 with the fix.</b>' : 'We tell you what it takes to get listed and verified.';
+    $('nxT').textContent = t.r ? `When buyers ask Claude for what ${t.n} does, who gets offered?` : `Get ${t.n} Verified in Claude.`;
+    $('nxP').innerHTML = t.r ? 'That takes real buyer requests, tested inside Claude: <b>the audit, $5,000 with the fix.</b>' : 'Already listed as Community, or not listed at all: we tell you what it takes.';
     const lostN = t.r ? (facts[t.s] || {}).m || 0 : 0;
     $('reqCap').textContent = t.r ? `Free: every competitor${lostN > 1 ? ` and all ${lostN} missing things` : ''}` : 'Free by email';
     const req = $('req'); req.classList.remove('sent'); req.querySelector('.req-msg').hidden = true; $('reqTool').value = t.n;
-    $('reqBtn').disabled = false; $('reqBtn').innerHTML = `${t.r ? 'Email me the full report' : 'Get listed &amp; verified'} <span class="arr">→</span>`;
+    $('reqBtn').disabled = false; $('reqBtn').innerHTML = `${t.r ? 'Email me the full report' : 'Get verified'} <span class="arr">→</span>`;
     $('stRight').innerHTML = `${t.r ? '<button type="button" id="shareBtn">Copy link</button>' : ''}<button type="button" id="resetBtn">New check</button>`;
     setState('report');
     const fds = [...$('rpFind').children];
@@ -1150,15 +1150,15 @@ details p { padding: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
     try {
       let sent = false;
       // the full report leaves at once from our own mailer; if it does not answer, the request reaches us by email instead
-      if (REPORT_URL && listed) try {
-        const r = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email, slug: current.s }) });
+      if (REPORT_URL) try {
+        const r = await fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(listed ? { email, slug: current.s } : { email, tool }) });
         sent = !!(await r.json()).ok;
       } catch (err) { sent = false; }
       if (!sent) {
         const res = await fetch('https://formsubmit.co/ajax/hello@toolmonsters.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `${listed ? 'Send full report' : 'Get listed'} · ${tool}`, _template: 'table', _captcha: 'false', tool, email, source: f.dataset.src, page: location.href }) });
         if (!res.ok) throw new Error(res.status);
       }
-      f.classList.add('sent'); msg.hidden = false; msg.textContent = sent ? `Sent. The full report for ${tool} is in your inbox (${email}).` : listed ? `Got it. We'll send the full report for ${tool} to ${email}.` : `Got it. We'll write to ${email} about ${tool}.`;
+      f.classList.add('sent'); msg.hidden = false; msg.textContent = sent ? `Sent to ${email}. Not there in 5 minutes? Check spam, or write to hello@toolmonsters.com.` : listed ? `Got it. We'll send the full report for ${tool} to ${email}.` : `Got it. We'll write to ${email} about ${tool}.`;
       f.reset(); track('check_request', { source: f.dataset.src });
     } catch (err) {
       btn.disabled = false; btn.innerHTML = label; msg.hidden = false;
