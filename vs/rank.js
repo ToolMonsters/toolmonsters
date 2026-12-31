@@ -284,7 +284,7 @@ const TMRace = (root, o) => {
 
   const track = (name, props) => { try { if (window.umami) umami.track(name, props); } catch (e) { /* analytics must never break the page */ } };
 
-  const REPORT_URL = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';   // the mailer's web app address; empty = every request reaches us by email
+  const REPORT_URL = 'https://script.google.com/macros/s/AKfycbxAezENKaw8JiDDgmcrm89lIg_ZuNnbTWpAi8iYOrRUYlCEYDrIu6oDgyLxTnt5JE_-rg/exec';   // the mailer's web app address; empty = every request reaches us by email
   const ctaHTML = (title, cap, btn, tool, slug = '') => `<div class="cta" id="cta"><h3>${title}</h3><p class="cap">${cap}</p>
     <form id="ctaF"><input type="email" name="email" placeholder="Work email" required autocomplete="email" aria-label="Work email"><input type="hidden" name="tool" value="${esc(tool)}"><input type="hidden" name="slug" value="${esc(slug)}"><button type="submit">${btn} →</button></form><div class="msg" id="ctaM"></div></div>`;
   const wireCta = () => {

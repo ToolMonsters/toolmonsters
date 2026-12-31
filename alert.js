@@ -2,7 +2,7 @@
 // The same tool is not repeated within 10 minutes. Bots are ignored. Open the site with ?me=1 once to silence a browser, ?me=0 to undo.
 (() => {
   window.tmAlert = { check() {}, typing() {}, opened() {} };
-  const URL_ = 'https://script.google.com/macros/s/AKfycby7SCPeAlpURQjAcxKli7oUihSb9FbL8i0Yid-8XPE2qojoqd9PVNEaw3ZoBxFRQUpwzg/exec';
+  const URL_ = 'https://script.google.com/macros/s/AKfycbxAezENKaw8JiDDgmcrm89lIg_ZuNnbTWpAi8iYOrRUYlCEYDrIu6oDgyLxTnt5JE_-rg/exec';
   try {
     const me = new URLSearchParams(location.search).get('me');
     if (me === '1') localStorage.setItem('tm_me', '1'); else if (me === '0') localStorage.removeItem('tm_me');
